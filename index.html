@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة السينما العائلية الاحترافية | بدون إعلانات</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #e50914;
+            --bg-color: #080808;
+            --card-bg: #141414;
+            --border-color: #222;
+            --text-main: #ffffff;
+            --text-muted: #999999;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-main); min-height: 100vh; overflow-x: hidden; }
+
+        header { background: rgba(10, 10, 10, 0.95); backdrop-filter: blur(10px); padding: 15px 40px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 1000; }
+        .logo { font-size: 1.6rem; font-weight: 800; color: var(--primary-color); display: flex; align-items: center; gap: 10px; }
+        .header-badge { background: rgba(229, 9, 20, 0.1); color: var(--primary-color); border: 1px solid rgba(229, 9, 20, 0.3); padding: 5px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; }
+
+        .categories-bar { display: flex; gap: 12px; justify-content: center; padding: 25px 20px; background: linear-gradient(to bottom, #111, #080808); border-bottom: 1px solid var(--border-color); flex-wrap: wrap; }
+        .cat-btn { background: #181818; color: var(--text-muted); border: 1px solid #282828; padding: 12px 24px; border-radius: 12px; cursor: pointer; font-size: 1rem; font-weight: 600; transition: all 0.3s ease; display: flex; align-items: center; gap: 10px; }
+        .cat-btn:hover { background: #222; color: #fff; transform: translateY(-2px); }
+        .cat-btn.active { background: var(--primary-color); color: #fff; border-color: var(--primary-color); box-shadow: 0 4px 15px rgba(229, 9, 20, 0.4); }
+
+        .content-container { max-width: 1500px; margin: 0 auto; padding: 35px 20px; }
+        .movies-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 25px; }
+        
+        .card-3d { background: var(--card-bg); border-radius: 14px; overflow: hidden; transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer; border: 1px solid var(--border-color); display: flex; flex-direction: column; position: relative; }
+        .card-3d:hover { transform: translateY(-8px) scale(1.02); box-shadow: 0 12px 30px rgba(229, 9, 20, 0.3); border-color: var(--primary-color); }
+        
+        .poster-box { width: 100%; height: 320px; position: relative; overflow: hidden; }
+        .media-poster { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+        .card-3d:hover .media-poster { transform: scale(1.08); }
+        
+        .match-badge { position: absolute; top: 12px; right: 12px; background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(5px); color: #46d369; padding: 4px 10px; font-size: 0.75rem; font-weight: bold; border-radius: 6px; border: 1px solid rgba(70, 211, 105, 0.4); }
+        
+        .card-body { padding: 15px; display: flex; flex-direction: column; gap: 10px; flex-grow: 1; justify-content: space-between; background: linear-gradient(to top, #141414, #181818); }
+        .card-title { font-size: 1.1rem; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .match-details-btn { background: var(--primary-color); color: #fff; border: none; padding: 10px; border-radius: 8px; cursor: pointer; font-weight: 700; width: 100%; transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.95rem; }
+        .match-details-btn:hover { background: #b80710; }
+
+        #cinemaModal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.96); backdrop-filter: blur(8px); z-index: 2000; justify-content: center; align-items: center; flex-direction: column; padding: 20px; }
+        .modal-content { width: 100%; max-width: 1200px; height: 85vh; background: #000; border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; border: 1px solid #333; box-shadow: 0 20px 50px rgba(0,0,0,0.8); }
+        
+        .modal-header { background: #111; padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); }
+        .modal-header h3 { color: #fff; font-size: 1.3rem; font-weight: 700; }
+        .close-btn { background: #222; border: none; color: #fff; width: 36px; height: 36px; border-radius: 50%; font-size: 1.3rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+        .close-btn:hover { background: var(--primary-color); }
+
+        .server-switcher { background: #121212; padding: 12px 20px; display: flex; gap: 10px; justify-content: center; border-bottom: 1px solid var(--border-color); flex-wrap: wrap; align-items: center; }
+        .srv-btn { background: #222; color: #ccc; border: 1px solid #383838; padding: 7px 16px; border-radius: 6px; cursor: pointer; font-size: 0.9rem; font-weight: 600; transition: 0.2s; }
+        .srv-btn:hover, .srv-btn.active-server { background: var(--primary-color); color: #fff; border-color: var(--primary-color); }
+        
+        .selectors-group { display: flex; gap: 15px; align-items: center; margin-right: 15px; }
+        .selectors-group label { color: #aaa; font-size: 0.9rem; font-weight: 600; display: flex; align-items: center; gap: 5px; }
+        .selectors-group select { background: #1f1f1f; color: #fff; border: 1px solid #444; padding: 6px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; outline: none; }
+
+        .video-box { width: 100%; flex-grow: 1; background: #000; position: relative; }
+        .video-box iframe { width: 100%; height: 100%; border: none; }
+
+        @media (max-width: 768px) {
+            header { padding: 12px 20px; }
+            .movies-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px; }
+            .poster-box { height: 240px; }
+            .modal-content { height: 90vh; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo"><i class="fa-solid fa-clapperboard"></i> سينما ميديا برو</div>
+        <div class="header-badge"><i class="fa-solid fa-tv"></i> مخصص لشاشات التلفاز والترجمة الفورية</div>
+    </header>
+
+    <div class="categories-bar">
+        <button onclick="switchCategory('movies', this)" class="cat-btn active"><i class="fa-solid fa-film"></i> الأفلام</button>
+        <button onclick="switchCategory('series', this)" class="cat-btn"><i class="fa-solid fa-tv"></i> المسلسلات</button>
+        <button onclick="switchCategory('anime', this)" class="cat-btn"><i class="fa-solid fa-dragon"></i> الأنمي</button>
+        <button onclick="switchCategory('documentary', this)" class="cat-btn"><i class="fa-solid fa-earth-americas"></i> الوثائقيات</button>
+    </div>
+
+    <div class="content-container">
+        <div id="dynamic-grid" class="movies-grid"></div>
+    </div>
+
+    <div id="cinemaModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalStreamTitle">جارِ المعالجة...</h3>
+                <button class="close-btn" onclick="closeStream()">&times;</button>
+            </div>
+            <div class="server-switcher" id="serverSwitcherBar"></div>
+            <div class="video-box" id="videoContainerBox"></div>
+        </div>
+    </div>
+
+    <script>
+        // قاعدة بيانات موسعة جداً تناسب إعدادات التلفاز والعائلة
+        const database = {
+            movies: [
+                { title: "Interstellar", genre: "خيال علمي", poster: "https://m.media-amazon.com/images/M/MV5BZjdkOTU3MDktN2IxOS00OGEyLWFmMjktY2FiMmZkNWIyODZiXkEyXkFqcGdeQXVyMTMxODk2OTU@._V1_SX300.jpg", id: "157336" },
+                { title: "Inception", genre: "أكشن", poster: "https://m.media-amazon.com/images/M/MV5BMjAxMzY3NjcxNF5BMl5BanBnXkFtZTcwNTI5OTM0Mw@@._V1_SX300.jpg", id: "27205" },
+                { title: "The Dark Knight", genre: "جريمة", poster: "https://m.media-amazon.com/images/M/MV5BMTMxNTMwODM0NF5BMl5BanBnXkFtZTcwODAyMTk2Mw@@._V1_SX300.jpg", id: "155" },
+                { title: "Oppenheimer", genre: "دراما", poster: "https://m.media-amazon.com/images/M/MV5BMDBmYTZjNjUtN2M1MS00MTQ2LTk2ODgtNzc2M2QyZGE5NTVjXkEyXkFqcGdeQXVyNzAwMjU2MTY@._V1_SX300.jpg", id: "872585" },
+                { title: "Avatar: The Way of Water", genre: "مغامرة", poster: "https://m.media-amazon.com/images/M/MV5BYjhiNjBlODctY2ZiOC00YjVlLWFlNzAtNTVhNzM2MDJjNzgzXkEyXkFqcGdeQXVyMTMxODk2OTU@._V1_SX300.jpg", id: "76600" },
+                { title: "Avengers: Endgame", genre: "أكشن", poster: "https://m.media-amazon.com/images/M/MV5BMTc5MDE2ODcwNV5BMl5BanBnXkFtZTgwMzI2NzQ2NzM@._V1_SX300.jpg", id: "299534" },
+                { title: "Spider-Man: Across the Spider-Verse", genre: "أنيميشن", poster: "https://m.media-amazon.com/images/M/MV5BMzI0NmVkMjEtYmY4MS00ZDMxLTlkZmEtMzU4MDQxYTMzMjU2XkEyXkFqcGdeQXVyMzQ0MzA0NTM@._V1_SX300.jpg", id: "569094" },
+                { title: "Gladiator", genre: "تاريخي", poster: "https://m.media-amazon.com/images/M/MV5BMDliMmNhNDEtODUyOS00MjNlLTgxODEtN2U3NzIxMGVkZTA1XkEyXkFqcGdeQXVyNTU1OTgyODk@._V1_SX300.jpg", id: "98" },
+                { title: "The Matrix", genre: "خيال علمي", poster: "https://m.media-amazon.com/images/M/MV5BNzQzOTk3OTAtNDQ0Zi00ZTVkLWI0MTEtMDllZjNkYzNjNTc4LXkEyXkFqcGdeQXVyNjU0OTQ0OTY@._V1_SX300.jpg", id: "603" },
+                { title: "Titanic", genre: "رومانسي", poster: "https://m.media-amazon.com/images/M/MV5BMDdmZGU3NDQtY2E5My00ZTliLWIzOTUtMTY4ZGI1YjdiNjk3XkEyXkFqcGdeQXVyNTA4NzY1MzY@._V1_SX300.jpg", id: "597" }
+            ],
+            series: [
+                { title: "Breaking Bad", genre: "جريمة", poster: "https://m.media-amazon.com/images/M/MV5BMjhiMzgxZTctNDc1Ni00OTIxLTlhMTYtYWU3NzQzNmQ4MjY4XkEyXkFqcGdeQXVyMTM1MTE1NDAx._V1_SX300.jpg", id: "1396", seasons: 5, episodes: 13 },
+                { title: "Game of Thrones", genre: "فانتازيا", poster: "https://m.media-amazon.com/images/M/MV5BYTRiNDQwYzAtMzVlZS00NTI5LWJjYjUtNTkwNTUzMWM1ZTllXkEyXkFqcGdeQXVyNDIzMzcwNjc@._V1_SX300.jpg", id: "1399", seasons: 8, episodes: 10 },
+                { title: "Stranger Things", genre: "رعب", poster: "https://m.media-amazon.com/images/M/MV5BMDZkYmVhNjMtNWU4MC00MDQxLWE3MjYtZGMzZWI1ZjhlOWJmXkEyXkFqcGdeQXVyMTkxNjUyNQ@@._V1_SX300.jpg", id: "66732", seasons: 4, episodes: 9 },
+                { title: "The Last of Us", genre: "دراما", poster: "https://m.media-amazon.com/images/M/MV5BZGUzYTI3M2EtZmM0Yy00NGUyLWI4ODEtN2Q3ZGJlYzhhZjU3XkEyXkFqcGdeQXVyMTM1MTE1NDAx._V1_SX300.jpg", id: "100088", seasons: 1, episodes: 9 },
+                { title: "Sherlock", genre: "غموض", poster: "https://m.media-amazon.com/images/M/MV5BNTQzNGY3NDEtMzNhMi00NjgwLWE5MTktN2E1OGM3YzNlOGFmXkEyXkFqcGdeQXVyMTMzNDExODE5._V1_SX300.jpg", id: "19885", seasons: 4, episodes: 3 }
+            ],
+            anime: [
+                { title: "Attack on Titan", genre: "أكشن", poster: "https://m.media-amazon.com/images/M/MV5BMTY5ODU3ODctYzY0Yy00ZGQ5LWJjYjQtYTM0YmUzYjk1MmJmXkEyXkFqcGdeQXVyMjUzOTY1NTc@._V1_SX300.jpg", id: "1429", seasons: 4, episodes: 12 },
+                { title: "Death Note", genre: "غموض", poster: "https://m.media-amazon.com/images/M/MV5BNjRiNmE3OGEtY2NkYy00MWRjLThlOGYtOWUzY2U2ZWQ2Mzk0XkEyXkFqcGdeQXVyNjIwNDY0Nzk@._V1_SX300.jpg", id: "13916", seasons: 1, episodes: 37 },
+                { title: "Demon Slayer", genre: "خارق للطبيعة", poster: "https://m.media-amazon.com/images/M/MV5BZjZjNzI5MDctY2Y4YS00NmM4LTljMmItZTFkOTExNGI3ODRhXkEyXkFqcGdeQXVyNjc3MjQzNTI@._V1_SX300.jpg", id: "85937", seasons: 4, episodes: 11 },
+                { title: "Naruto", genre: "مغامرة", poster: "https://m.media-amazon.com/images/M/MV5BZmQ5NGFiNWEtMmMyMC00MDdiLTg5YjktODExNWI3ODkwYzhmXkEyXkFqcGdeQXVyNTA4NzY1MzY@._V1_SX300.jpg", id: "46299", seasons: 5, episodes: 20 }
+            ],
+            documentary: [
+                { title: "Our Planet", genre: "طبيعة", poster: "https://m.media-amazon.com/images/M/MV5BN2E1MWYxOWMtM2Y4ZC00ZDQ5LWFhMGYtYmE0YmJkNmRjYWEwXkEyXkFqcGdeQXVyMjM4NTM5NDY@._V1_SX300.jpg", id: "87108", seasons: 2, episodes: 8 },
+                { title: "Cosmos: A Spacetime Odyssey", genre: "علمي", poster: "https://m.media-amazon.com/images/M/MV5BZDAyYTNhYTctMDlhNS00MWMyLThjODEtMWY5NjJkYzUxMjQ2XkEyXkFqcGdeQXVyNTA4NzY1MzY@._V1_SX300.jpg", id: "59941", seasons: 1, episodes: 13 }
+            ]
+        };
+
+        let activeCategory = 'movies';
+        let currentTmdbId = '';
+        let currentType = 'movie'; 
+        let currentSeason = 1;
+        let currentEpisode = 1;
+
+        function switchCategory(category, btnElement) {
+            activeCategory = category;
+            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+            btnElement.classList.add('active');
+            renderGrid();
+        }
+
+        function renderGrid() {
+            const grid = document.getElementById('dynamic-grid');
+            const items = database[activeCategory] || [];
+            let html = '';
+
+            items.forEach(item => {
+                const safeTitle = item.title.replace(/'/g, "\\'");
+                if (activeCategory === 'movies') {
+                    html += `
+                        <div class="card-3d" onclick="openMedia('movie', '${safeTitle}', '${item.id}')">
+                            <div class="poster-box">
+                                <img src="${item.poster}" alt="${item.title}" class="media-poster" loading="lazy">
+                                <span class="match-badge">${item.genre}</span>
+                            </div>
+                            <div class="card-body">
+                                <h3 class="card-title">${item.title}</h3>
+                                <button class="match-details-btn"><i class="fa-solid fa-play"></i> مشاهدة الآن</button>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    html += `
+                        <div class="card-3d" onclick="openMedia('tv', '${safeTitle}', '${item.id}', ${item.seasons}, ${item.episodes})">
+                            <div class="poster-box">
+                                <img src="${item.poster}" alt="${item.title}" class="media-poster" loading="lazy">
+                                <span class="match-badge">${item.genre}</span>
+                            </div>
+                            <div class="card-body">
+                                <h3 class="card-title">${item.title}</h3>
+                                <button class="match-details-btn"><i class="fa-solid fa-play"></i> اختيار الحلقات</button>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+            grid.innerHTML = html;
+        }
+
+        function openMedia(type, title, tmdbId, totalSeasons = 1, totalEpisodes = 1) {
+            currentType = type;
+            currentTmdbId = tmdbId;
+            currentSeason = 1;
+            currentEpisode = 1;
+
+            const modal = document.getElementById('cinemaModal');
+            document.getElementById('modalStreamTitle').innerText = title;
+            modal.style.display = 'flex';
+
+            buildServerBar(totalSeasons, totalEpisodes);
+            loadActiveServer(getServers()[0].url);
+        }
+
+        // تم ضبط السيرفرات لتوفير أقل تأخير وأفضل مزامنة ترجمة مدمجة
+        function getServers() {
+            if (currentType === 'movie') {
+                return [
+                    { name: "سيرفر VidLink (مترجم فوري)", url: `https://vidlink.pro/movie/${currentTmdbId}?autoplay=1&primaryColor=e50914` },
+                    { name: "سيرفر Vidsrc.cc (سريع للتلفاز)", url: `https://vidsrc.cc/v2/embed/movie/${currentTmdbId}` },
+                    { name: "سيرفر Vidsrc.su (احتياطي)", url: `https://vidsrc.su/embed/movie/${currentTmdbId}` }
+                ];
+            } else {
+                return [
+                    { name: "سيرفر VidLink (مترجم فوري)", url: `https://vidlink.pro/tv/${currentTmdbId}/${currentSeason}/${currentEpisode}?autoplay=1&primaryColor=e50914` },
+                    { name: "سيرفر Vidsrc.cc (سريع للتلفاز)", url: `https://vidsrc.cc/v2/embed/tv/${currentTmdbId}/${currentSeason}/${currentEpisode}` },
+                    { name: "سيرفر Vidsrc.su (احتياطي)", url: `https://vidsrc.su/embed/tv/${currentTmdbId}/${currentSeason}/${currentEpisode}` }
+                ];
+            }
+        }
+
+        function buildServerBar(totalSeasons, totalEpisodes) {
+            const switcherBar = document.getElementById('serverSwitcherBar');
+            const servers = getServers();
+
+            let selectorsHtml = '';
+            if (currentType === 'tv') {
+                let sOpts = '';
+                for(let s=1; s<=totalSeasons; s++) sOpts += `<option value="${s}" ${s==currentSeason?'selected':''}>الموسم ${s}</option>`;
+                
+                let eOpts = '';
+                for(let e=1; e<=totalEpisodes; e++) eOpts += `<option value="${e}" ${e==currentEpisode?'selected':''}>الحلقة ${e}</option>`;
+
+                selectorsHtml = `
+                    <div class="selectors-group">
+                        <label>الموسم: <select id="selSeason" onchange="onSeasonChange()">${sOpts}</select></label>
+                        <label>الحلقة: <select id="selEpisode" onchange="onEpisodeChange()">${eOpts}</select></label>
+                    </div>
+                `;
+            }
+
+            let srvButtonsHtml = '<div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; align-items: center;">';
+            servers.forEach((srv, index) => {
+                srvButtonsHtml += `<button class="srv-btn ${index===0?'active-server':''}" onclick="switchServer(this, '${srv.url}')">${srv.name}</button>`;
+            });
+            srvButtonsHtml += '</div>';
+
+            switcherBar.innerHTML = selectorsHtml + srvButtonsHtml;
+        }
+
+        function switchServer(btnElement, url) {
+            document.querySelectorAll('.srv-btn').forEach(b => b.classList.remove('active-server'));
+            btnElement.classList.add('active-server');
+            loadActiveServer(url);
+        }
+
+        function loadActiveServer(url) {
+            document.getElementById('videoContainerBox').innerHTML = `
+                <iframe src="${url}" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+            `;
+        }
+
+        function onSeasonChange() {
+            currentSeason = document.getElementById('selSeason').value;
+            refreshUrls();
+        }
+
+        function onEpisodeChange() {
+            currentEpisode = document.getElementById('selEpisode').value;
+            refreshUrls();
+        }
+
+        function refreshUrls() {
+            const servers = getServers();
+            let activeUrl = servers[0].url;
+            
+            const buttons = document.querySelectorAll('.srv-btn');
+            buttons.forEach((btn, index) => {
+                if(servers[index]) {
+                    btn.setAttribute('onclick', `switchServer(this, '${servers[index].url}')`);
+                    if(btn.classList.contains('active-server')) {
+                        activeUrl = servers[index].url;
+                    }
+                }
+            });
+            loadActiveServer(activeUrl);
+        }
+
+        function closeStream() {
+            document.getElementById('cinemaModal').style.display = 'none';
+            document.getElementById('videoContainerBox').innerHTML = '';
+            document.getElementById('serverSwitcherBar').innerHTML = '';
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderGrid();
+        });
+    </script>
+</body>
+</html>
